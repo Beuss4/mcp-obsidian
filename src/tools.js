@@ -1,6 +1,10 @@
 import { readFile, writeFile, mkdir, unlink, access, stat } from 'fs/promises';
 import { constants } from 'fs';
 import { glob } from 'glob';
+
+// Vault content lives under dot-directories (.agent/wiki) — glob skips those by default,
+// which made every wiki page invisible to search. node_modules would swamp results.
+const GLOB_OPTS = { dot: true, ignore: ['**/node_modules/**', '**/.git/**', '**/.venv/**', '**/.claude/worktrees/**', '**/node_modules/**'] };
 import path from 'path';
 import { Errors, MCPError } from './errors.js';
 import { config } from './config.js';
@@ -47,7 +51,7 @@ export async function searchVault(vaultPath, query, searchPath, caseSensitive = 
   const searchPattern = searchPath
     ? path.join(vaultPath, searchPath, '**/*.md')
     : path.join(vaultPath, '**/*.md');
-  const files = await glob(searchPattern);
+  const files = await glob(searchPattern, GLOB_OPTS);
 
   // Sort files for consistent pagination across requests
   files.sort();
@@ -126,7 +130,7 @@ export async function searchByTitle(vaultPath, query, searchPath, caseSensitive 
   const searchPattern = searchPath
     ? path.join(vaultPath, searchPath, '**/*.md')
     : path.join(vaultPath, '**/*.md');
-  const files = await glob(searchPattern);
+  const files = await glob(searchPattern, GLOB_OPTS);
 
   // Sort files for consistent pagination across requests
   files.sort();
@@ -185,7 +189,7 @@ export async function listNotes(vaultPath, directory, limit = 100, offset = 0) {
     ? path.join(vaultPath, directory, '**/*.md')
     : path.join(vaultPath, '**/*.md');
 
-  const files = await glob(searchPath);
+  const files = await glob(searchPath, GLOB_OPTS);
   const allNotes = files.map(file => path.relative(vaultPath, file)).sort();
 
   // Apply pagination
@@ -213,7 +217,7 @@ async function resolveNotePath(vaultPath, notePath) {
 
   const basename = path.basename(notePath);
   const searchPattern = path.join(vaultPath, '**', basename);
-  const matches = await glob(searchPattern);
+  const matches = await glob(searchPattern, GLOB_OPTS);
 
   if (matches.length === 0) {
     throw Errors.resourceNotFound(notePath, { path: notePath });
@@ -356,7 +360,7 @@ export async function searchByTags(vaultPath, searchTags, directory = null, case
     ? path.join(vaultPath, directory, '**/*.md')
     : path.join(vaultPath, '**/*.md');
 
-  const files = await glob(searchPattern);
+  const files = await glob(searchPattern, GLOB_OPTS);
 
   // Sort files for consistent results
   files.sort();
@@ -430,7 +434,7 @@ export async function getNoteMetadata(vaultPath, notePath, options = {}) {
     : path.join(vaultPath, '**/*.md');
 
   // I/O: Get files
-  const allFiles = await glob(searchPattern);
+  const allFiles = await glob(searchPattern, GLOB_OPTS);
 
   // Sort files for consistent pagination across requests
   allFiles.sort();
@@ -497,7 +501,7 @@ export async function discoverMocs(vaultPath, options = {}) {
     ? path.join(vaultPath, directory, '**/*.md')
     : path.join(vaultPath, '**/*.md');
 
-  const files = await glob(searchPattern);
+  const files = await glob(searchPattern, GLOB_OPTS);
 
   // Sort files for consistent results
   files.sort();

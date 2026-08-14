@@ -1,5 +1,41 @@
 export const toolDefinitions = [
   {
+    name: 'ask-vault',
+    title: 'Ask the Vault',
+    description: 'ASK THIS FIRST, before search-vault. Semantic + keyword search across EVERY project\'s .agent/wiki at once. Ask a full question in plain language — the way you would ask a colleague — NOT keywords: "why did traffic drop in the spring", "who is allowed to send the automated message when the licence expires", "how do we avoid contacting the same person twice". It matches on MEANING, so it finds the right page even when the page shares no vocabulary with your question, and it works cross-lingual (a French question retrieves an English page, and vice versa). Use search-vault instead only when you need every literal occurrence of an exact string (an identifier, a filename, a column name). Returns ranked pages with the matching excerpt and an absolute file path you can read.',
+    inputSchema: {
+      $schema: 'http://json-schema.org/draft-07/schema#',
+      type: 'object',
+      properties: {
+        question: {
+          type: 'string',
+          description: 'A full question in natural language, not keywords. Long and specific beats short and vague — the extra words are signal for the semantic match.',
+          minLength: 1
+        },
+        project: {
+          type: 'string',
+          description: 'Optional: restrict to one project (e.g. "scdf", "user-intent"). Omit to search all projects — cross-project recall is the point of this tool.'
+        },
+        limit: {
+          type: 'integer',
+          description: 'Number of pages to return (default 8)',
+          default: 8,
+          minimum: 1,
+          maximum: 30
+        },
+        excerpts: {
+          type: 'integer',
+          description: 'Excerpts to show per page (default 1)',
+          default: 1,
+          minimum: 1,
+          maximum: 5
+        }
+      },
+      required: ['question'],
+      additionalProperties: false
+    }
+  },
+  {
     name: 'search-vault',
     title: 'Search Vault',
     description: 'Search for content in Obsidian vault notes. CRITICAL: Multiple space-separated terms default to AND (all required). Use OR for better results: "git OR repository OR backup" finds notes with ANY term. Search progressively: start broad (single key term), then narrow down. Don\'t give up after one try! Supports: boolean operators (AND, OR, NOT), field specifiers (title:, content:, tag:), quoted phrases, parentheses. Examples: "kubernetes OR k8s" (broad), "git OR mirror OR backup" (any match), "title:readme OR tag:important", "(docker OR podman) AND deployment"',

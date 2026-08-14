@@ -32,7 +32,7 @@ describe('Tools module', () => {
 
       const result = await searchVault(mockVaultPath, 'test', null, false);
 
-      expect(glob).toHaveBeenCalledWith('/test/vault/**/*.md');
+      expect(glob).toHaveBeenCalledWith('/test/vault/**/*.md', expect.objectContaining({ dot: true }));
       expect(readFile).toHaveBeenCalledTimes(2);
       expect(result.totalMatches).toBe(3);
       expect(result.fileCount).toBe(2);
@@ -67,7 +67,7 @@ describe('Tools module', () => {
       
       await searchVault(mockVaultPath, 'query', 'subfolder', false);
 
-      expect(glob).toHaveBeenCalledWith('/test/vault/subfolder/**/*.md');
+      expect(glob).toHaveBeenCalledWith('/test/vault/subfolder/**/*.md', expect.objectContaining({ dot: true }));
     });
 
     it('should handle empty results', async () => {
@@ -106,7 +106,7 @@ describe('Tools module', () => {
 
       const result = await listNotes(mockVaultPath);
 
-      expect(glob).toHaveBeenCalledWith('/test/vault/**/*.md');
+      expect(glob).toHaveBeenCalledWith('/test/vault/**/*.md', expect.objectContaining({ dot: true }));
       expect(result.count).toBe(3);
       expect(result.notes).toEqual([
         'alpha.md',
@@ -125,7 +125,7 @@ describe('Tools module', () => {
 
       const result = await listNotes(mockVaultPath, 'projects');
 
-      expect(glob).toHaveBeenCalledWith('/test/vault/projects/**/*.md');
+      expect(glob).toHaveBeenCalledWith('/test/vault/projects/**/*.md', expect.objectContaining({ dot: true }));
       expect(result.count).toBe(2);
     });
 
@@ -190,7 +190,7 @@ describe('Tools module', () => {
 
       const result = await readNote(mockVaultPath, 'note.md');
 
-      expect(glob).toHaveBeenCalledWith('/test/vault/**/note.md');
+      expect(glob).toHaveBeenCalledWith('/test/vault/**/note.md', expect.objectContaining({ dot: true }));
       expect(result).toBe('# Found Note');
     });
 

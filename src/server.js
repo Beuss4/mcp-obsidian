@@ -4,6 +4,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import { searchVault, searchByTitle, listNotes, readNote, writeNote, deleteNote, searchByTags, getNoteMetadata, discoverMocs } from './tools.js';
+import { askVault } from './ask-vault.js';
 import { toolDefinitions } from './toolDefinitions.js';
 import { Errors, MCPError } from './errors.js';
 import { textResponse, structuredResponse, errorResponse, createMetadata, stripSearchContext } from './response-formatter.js';
@@ -35,6 +36,33 @@ export function createServer(vaultPath) {
 
     try {
       switch (name) {
+      case 'ask-vault': {
+        const { question, project, limit = 8, excerpts = 1 } = args;
+        const result = await askVault(question, { project, limit, excerpts, vaultPath });
+
+        let description = result.results.length === 0
+          ? `No pages found for "${question}"`
+          : `${result.results.length} pages, best match first, for "${question}"\n\n`;
+
+        result.results.forEach((r, i) => {
+          description += `${i + 1}. ${r.title}  [${r.project}${r.updated ? ` · updated ${r.updated}` : ''}]\n`;
+          description += `   ${r.page}.md\n`;
+          r.hits.forEach(h => {
+            if (h.heading) description += `   § ${h.heading}\n`;
+            const flat = h.text.replace(/\s+/g, ' ').trim();
+            description += `   › ${flat.length > 320 ? `${flat.slice(0, 320)}…` : flat}\n`;
+          });
+          description += `   ${r.file}\n\n`;
+        });
+
+        const metadata = createMetadata(startTime, {
+          tool: 'ask-vault',
+          pagesReturned: result.results.length
+        });
+
+        return structuredResponse(result, description, metadata);
+      }
+
       case 'search-vault': {
         const { query, path: searchPath, caseSensitive = false, includeContext = true, contextLines = 2, limit = 100, offset = 0 } = args;
         const contextOptions = { includeContext, contextLines };
